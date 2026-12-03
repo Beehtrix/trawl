@@ -1313,6 +1313,32 @@ def test_fuzzer_finds_agree(native, src):
     assert got == want
 
 
+# "did you mean": a word typed in CAPS LOCK, or two words run together, or one you defined yourself
+DID_YOU_MEAN = [
+    ("FOLD", "`fold`?"),
+    ("SWAP", "`swap`?"),
+    ("1 2 +.", "`+ .` (with a space)?"),
+    ("1 dup.", "`dup .` (with a space)?"),
+    ("1 swpa", "`swap`?"),
+    (": food 1 ; fod", "`food`?"),
+    (": food 1 ; FOOD", "`food`?"),
+    (": food 1 ; food.", "`food .` (with a space)?"),
+    ("1 FOOD : food 1 ;", None),  # not defined yet when it runs
+    ("qxzvbnm", None),
+]
+
+
+@pytest.mark.parametrize("src,hint", DID_YOU_MEAN)
+def test_did_you_mean_hints(native, src, hint):
+    want, got = both(native, src)
+    assert got == want
+    assert want.startswith("~") and "nobody in the sea knows the word" in want
+    if hint is None:
+        assert "did you mean" not in want
+    else:
+        assert want.endswith(f"did you mean {hint}"), want
+
+
 def test_fuzzer_finds_say_what_the_interpreter_says():
     assert interp(FUZZ[0]) == "0 0 \n"
     assert interp(FUZZ[1]) == "105 105 (1 pearls) \n"
