@@ -1339,6 +1339,16 @@ def test_did_you_mean_hints(native, src, hint):
         assert want.endswith(f"did you mean {hint}"), want
 
 
+def test_did_you_mean_skips_splits_of_a_huge_word():
+    import time
+    from trawl.lang import BUILTINS, hint_options
+    name = "x" * 300_000  # longer than any two words: trying every split would take minutes
+    start = time.perf_counter()
+    options = hint_options(name, list(BUILTINS))
+    assert time.perf_counter() - start < 2
+    assert not any("with a space" in hint for hint, _ in options)
+
+
 def test_fuzzer_finds_say_what_the_interpreter_says():
     assert interp(FUZZ[0]) == "0 0 \n"
     assert interp(FUZZ[1]) == "105 105 (1 pearls) \n"
