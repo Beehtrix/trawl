@@ -279,10 +279,11 @@ def hint_options(name, pool):
     out = [(f" did you mean `{w}`?", (w,)) for w in words if w.lower() == name.lower()]  # CAPS LOCK
     have = set(words)
     sizes = {len(w) for w in have}  # a split only helps if both halves are as long as some known word
-    for i in range(1, len(name) if len(name) <= 2 * max(sizes, default=0) else 0):  # a missing space: `+.` is `+ .`
-        a, b = name[:i], name[i:]
-        if len(a) in sizes and len(b) in sizes and a in have and b in have:
-            out.append((f" did you mean `{a} {b}` (with a space)?", (a, b)))
+    for i in sorted(sizes):  # a missing space: `+.` is `+ .`; only lengths that match known words are sliced
+        if i < len(name) and len(name) - i in sizes:
+            a, b = name[:i], name[i:]
+            if a in have and b in have:
+                out.append((f" did you mean `{a} {b}` (with a space)?", (a, b)))
     near = difflib.get_close_matches(name, list(BUILTINS) + [w for w in words if w not in BUILTINS], 1 << 20, 0.6)
     return out + [(f" did you mean `{w}`?", (w,)) for w in near]
 

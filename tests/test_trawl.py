@@ -1349,6 +1349,17 @@ def test_did_you_mean_skips_splits_of_a_huge_word():
     assert not any("with a space" in hint for hint, _ in options)
 
 
+def test_did_you_mean_skips_splits_when_a_long_word_is_defined():
+    import time
+    from trawl.lang import BUILTINS, hint_options
+    name = "x" * 300_000  # passes the length guard, but no known word makes a split possible
+    start = time.perf_counter()
+    options = hint_options(name, list(BUILTINS) + ["y" * 300_000])
+    assert time.perf_counter() - start < 2
+    assert not any("with a space" in hint for hint, _ in options)
+    assert hint_options("ab", ["a", "b", "ab" * 2])[0][1] == ("a", "b")  # short splits still work
+
+
 def test_fuzzer_finds_say_what_the_interpreter_says():
     assert interp(FUZZ[0]) == "0 0 \n"
     assert interp(FUZZ[1]) == "105 105 (1 pearls) \n"
